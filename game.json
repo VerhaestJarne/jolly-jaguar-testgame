@@ -1,0 +1,18 @@
+{
+  "sdkVersion": 1,
+  "key": "tap-race",
+  "version": "1.0.0",
+  "name": { "nl": "Tikrace", "en": "Tap race" },
+  "description": {
+    "nl": "Tik zo snel je kan. Wie na 10 seconden de meeste tikken heeft, wint.",
+    "en": "Tap as fast as you can. Most taps after 10 seconds wins."
+  },
+  "minPlayers": 1,
+  "maxPlayers": 8,
+  "modes": ["SOLO"],
+  "teamRoles": [],
+  "duel": false,
+  "inputType": "TAP",
+  "scoreOrder": "DESC",
+  "entry": { "screen": "screen.html", "controller": "controller.html" }
+}

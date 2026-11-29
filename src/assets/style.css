@@ -1,0 +1,90 @@
+:root {
+  --brand: #2447d8;
+  --on-brand: #ffffff;
+  font-family: system-ui, sans-serif;
+  color: #1c1f26;
+  background: #f3f2ee;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+
+/* Scherm (1920×1080), groot en rustig */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  height: 100vh;
+  padding: 64px 96px;
+}
+.screen header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.screen h1 {
+  margin: 0;
+  font-size: 96px;
+}
+#timer {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--brand);
+}
+#players {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 48px;
+}
+#players li {
+  padding: 24px 32px;
+  border-radius: 24px;
+  background: #fff;
+}
+.status {
+  font-size: 48px;
+  font-weight: 700;
+}
+
+/* Gsm (390×844), staand, aanraken */
+.controller {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 32px 20px;
+  text-align: center;
+}
+.name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+#tap {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 32px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 56px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+#tap:disabled {
+  opacity: 0.5;
+}
+.taps {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 800;
+}
