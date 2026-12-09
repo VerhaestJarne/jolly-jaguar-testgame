@@ -2,18 +2,41 @@
 <html lang="nl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tikrace · scherm</title>
+    <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/style.css" />
   </head>
   <body class="screen">
-    <header>
-      <h1 id="title">Tikrace</h1>
-      <p id="timer" aria-live="polite">Klaar?</p>
-    </header>
-    <ol id="players" aria-live="polite"></ol>
-    <p id="status" class="status">Wachten op de spelers…</p>
+    <div id="stage" class="stage">
+      <header class="tv-head">
+        <div>
+          <p id="hint" class="overline"></p>
+          <h1 id="title" class="tv-title display">Tikrace</h1>
+        </div>
+        <p id="clock" class="clock display" role="timer">
+          <span id="clock-value" class="clock-value">10</span><span id="clock-unit" class="clock-unit">s</span>
+        </p>
+      </header>
+      <div class="clock-track" aria-hidden="true"><span id="clock-fill" class="clock-fill"></span></div>
+      <section class="board-panel">
+        <ol id="board" class="board"></ol>
+      </section>
+    </div>
+
+    <!-- Aftellen, "Tik!" en "Gedaan!" over het hele scherm -->
+    <div id="overlay" class="overlay" aria-live="assertive">
+      <p id="overlay-title" class="overlay-title display">Tikrace</p>
+      <p id="overlay-big" class="overlay-big display"></p>
+      <p id="overlay-hint" class="overlay-hint"></p>
+    </div>
+
+    <!-- Eindstand (screen.js vult ze) -->
+    <main id="final" class="final" hidden></main>
+
     <script src="assets/game-sdk.js"></script>
+    <script src="assets/common.js"></script>
     <script src="assets/screen.js"></script>
   </body>
 </html>

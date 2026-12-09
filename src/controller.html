@@ -4,14 +4,60 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>Tikrace · gsm</title>
+    <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/style.css" />
   </head>
   <body class="controller">
-    <p id="name" class="name"></p>
-    <button id="tap" type="button" disabled>Wacht…</button>
-    <p id="taps" class="taps" aria-live="polite">0</p>
-    <p id="final" class="status" aria-live="polite"></p>
+    <!-- Statusregel: naam, fase, tijd en geluid -->
+    <header class="status">
+      <div class="status-top">
+        <p id="name" class="status-name overline"></p>
+        <div class="status-tools">
+          <span id="time" class="time-chip" hidden></span>
+          <button id="sound" class="sound-button" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+              <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+              <path class="mute" d="m16 9 6 6m0-6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <h1 id="phase" class="phase-title display" aria-live="polite"></h1>
+    </header>
+
+    <main id="play" class="play">
+      <div id="area" class="area">
+        <button id="tap" class="tap" type="button" disabled>
+          <span id="tap-big" class="tap-count display" aria-hidden="true"></span>
+          <span id="tap-hint" class="tap-hint"></span>
+        </button>
+        <!-- Op slot: een tik schudt het vlak en zegt waarop je wacht (zoals GameLockedArea) -->
+        <div id="lock" class="lock-layer" aria-hidden="true"></div>
+        <p id="lock-hint" class="lock-hint" role="status" hidden></p>
+      </div>
+      <dl class="stats">
+        <div class="stat">
+          <dt id="label-taps" class="overline"></dt>
+          <dd id="taps" class="display">0</dd>
+        </div>
+        <div class="stat">
+          <dt id="label-place" class="overline"></dt>
+          <dd id="place" class="display">–</dd>
+        </div>
+        <div class="stat">
+          <dt id="label-tempo" class="overline"></dt>
+          <dd id="tempo" class="display">–</dd>
+        </div>
+      </dl>
+    </main>
+
+    <!-- Eindkaart (controller.js vult ze) -->
+    <section id="final" class="final-card" hidden></section>
+
     <script src="assets/game-sdk.js"></script>
+    <script src="assets/common.js"></script>
     <script src="assets/controller.js"></script>
   </body>
 </html>
