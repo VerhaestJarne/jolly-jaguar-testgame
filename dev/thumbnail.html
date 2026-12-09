@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tikrace · thumbnail</title>
+    <!-- Bron van src/assets/thumbnail.png (640×480, 4:3). Opnieuw maken: zie README (Thumbnail).
+         Het belangrijkste staat in het midden: kleine, vierkante tegels snijden de randen af. -->
+    <link rel="stylesheet" href="../src/assets/style.css" />
+    <style>
+      html,
+      body {
+        width: 640px;
+        height: 480px;
+      }
+      body {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: var(--color-ground);
+      }
+      .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border-radius: var(--radius-full);
+        background: var(--color-brand);
+        transform: translate(-50%, -50%);
+      }
+      .tile {
+        position: relative;
+        display: grid;
+        width: 280px;
+        height: 280px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: var(--radius-tap);
+        background: var(--color-brand);
+        box-shadow: var(--shadow-press), var(--shadow-float);
+        color: var(--color-on-brand);
+      }
+      .tile .label {
+        font-size: 92px;
+        line-height: 1;
+      }
+      .tile .ripple {
+        position: absolute;
+        border-radius: var(--radius-full);
+        background: var(--color-on-brand);
+      }
+      .plus {
+        position: absolute;
+        font-size: 30px;
+        color: var(--color-on-brand);
+      }
+      .bars {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .bar {
+        height: 18px;
+        border-radius: var(--radius-full);
+      }
+    </style>
+  </head>
+  <body>
+    <span class="ring" style="width: 470px; height: 470px; opacity: 0.08"></span>
+    <span class="ring" style="width: 380px; height: 380px; opacity: 0.12"></span>
+    <div class="bars" style="left: 24px; top: 150px">
+      <span class="bar" style="width: 92px; background: var(--color-game-yellow)"></span>
+      <span class="bar" style="width: 64px; background: var(--color-game-red)"></span>
+      <span class="bar" style="width: 40px; background: var(--color-game-green)"></span>
+    </div>
+    <div class="bars" style="right: 24px; top: 270px; align-items: flex-end">
+      <span class="bar" style="width: 80px; background: var(--color-game-purple)"></span>
+      <span class="bar" style="width: 52px; background: var(--color-game-orange)"></span>
+    </div>
+    <div class="tile">
+      <span class="ripple" style="width: 220px; height: 220px; left: 120px; top: 120px; opacity: 0.14"></span>
+      <span class="ripple" style="width: 120px; height: 120px; left: 170px; top: 170px; opacity: 0.18"></span>
+      <span class="label display">TIK!</span>
+      <span class="plus display" style="left: 196px; top: 46px">+1</span>
+      <span class="plus display" style="left: 40px; top: 204px; opacity: 0.7">+1</span>
+    </div>
+  </body>
+</html>

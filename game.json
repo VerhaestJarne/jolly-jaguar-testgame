@@ -14,5 +14,6 @@
   "duel": false,
   "inputType": "TAP",
   "scoreOrder": "DESC",
+  "thumbnail": "assets/thumbnail.png",
   "entry": { "screen": "screen.html", "controller": "controller.html" }
 }
