@@ -5,6 +5,14 @@ heeft, wint. Ze gebruikt elk bericht van de game-SDK (versie 1) minstens één k
 een game van het platform: dezelfde lettertypes, kleuren, afronding en beweging als Reactiestrijd. Ze
 dient als voorbeeld voor wie zelf een game maakt.
 
+![Tv tijdens het spelen: de klok, de balk en per speler een rij die live sorteert](docs/tv-spelen.png)
+
+![Tv op het einde: de winnaar, het podium en de rest](docs/tv-eindstand.png)
+
+| Aftellen | Tikken | Eindstand |
+| --- | --- | --- |
+| ![Gsm tijdens het aftellen: het vlak op slot met het cijfer](docs/gsm-aftellen.png) | ![Gsm tijdens het spelen: het TAP-vlak met tikken, plaats en tempo](docs/gsm-spelen.png) | ![Gsm op het einde: je plaats, je tikken en je tempo](docs/gsm-eindstand.png) |
+
 | Bericht      | Waar                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | `ready`      | `screen.js` en `controller.js`, na het laden                                                      |
@@ -64,6 +72,7 @@ src/                  screen.html, controller.html en assets/ (plain JS, geen bu
 sdk/game-sdk.js       de SDK (versie = sdkVersion in game.json)
 scripts/build.ps1     bouwt game.zip
 dev/                  lokaal testen zonder platform (niet in de zip)
+docs/                 de schermafbeeldingen van deze README
 licenses/             de licenties van de lettertypes (SIL Open Font License 1.1)
 ```
 
@@ -98,6 +107,16 @@ CSP-fouten zijn.
    Op macOS of Linux: `mkdir -p dist/assets && cp game.json dist && cp -r src/* dist && cp sdk/game-sdk.js dist/assets && (cd dist && zip -r ../game.zip game.json screen.html controller.html assets)`.
 
 3. Maak op GitHub een release met tag `v<version>` (bv. `v1.1.0`) en hang **`game.zip`** eraan.
+
+## Schermafbeeldingen
+
+De beelden in `docs/` komen uit de harness, met Chrome zonder venster. Met de testserver aan:
+
+```powershell
+node dev/screenshots.mjs
+```
+
+Elke opname speelt een echte game (de bots tikken) en neemt een foto op een vast moment.
 
 ## Thumbnail
 

@@ -82,6 +82,27 @@
       .phone.buzz {
         outline: 4px solid #e2513e;
       }
+      /* Schermafbeeldingen voor de README: enkel de tv of de eerste gsm, op ware grootte */
+      .shot {
+        padding: 0;
+        background: #f3f2ee;
+      }
+      .shot .bar,
+      .shot pre,
+      .shot-tv .phones,
+      .shot-phone .tv,
+      .shot-phone .phone:not(:first-child) {
+        display: none;
+      }
+      .shot .tv {
+        --tv: 1 !important;
+      }
+      .shot .phone.buzz {
+        outline: none;
+      }
+      .shot .phone {
+        border-radius: 0;
+      }
       pre {
         max-height: 220px;
         overflow: auto;

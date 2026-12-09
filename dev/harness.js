@@ -9,6 +9,12 @@
   var $ = function (id) {
     return document.getElementById(id)
   }
+  // Schermafbeeldingen voor de README (zie README): ?shot=tv of ?shot=phone, ?self=bot laat ook de
+  // eerste gsm tikken
+  var QUERY = new URLSearchParams(location.search)
+  var SHOT = QUERY.get('shot')
+  var SELF_BOT = QUERY.get('self') === 'bot'
+  if (SHOT) document.body.classList.add('shot', 'shot-' + SHOT)
 
   var screen = null
   var phones = []
@@ -60,7 +66,7 @@
     phones = players.map(function (player, i) {
       var box = document.createElement('div')
       box.className = 'phone'
-      box.style.setProperty('--ph', i === 0 ? 0.75 : 0.4)
+      box.style.setProperty('--ph', SHOT ? 1 : i === 0 ? 0.75 : 0.4)
       list.appendChild(box)
       return { player: player, box: box, frame: frame('../dist/controller.html', box), times: [] }
     })
@@ -115,7 +121,7 @@
         clock = setInterval(function () {
           post(screen, message('clock', { serverNow: Date.now() }))
         }, 1000)
-        phones.slice(1).forEach(botTap)
+        phones.slice(SELF_BOT ? 0 : 1).forEach(botTap)
         log('scherm: ready → init (' + players.length + ' spelers)')
         return
       case 'playerView': {
@@ -197,7 +203,7 @@
   })
 
   // Instellingen uit de URL, bv. harness.html?players=8&locale=en&brand=%23f4c542
-  var query = new URLSearchParams(location.search)
+  var query = QUERY
   ;['players', 'locale', 'brand', 'latency'].forEach(function (key) {
     if (query.has(key)) $(key).value = query.get(key)
   })
