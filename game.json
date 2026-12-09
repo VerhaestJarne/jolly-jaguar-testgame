@@ -1,7 +1,7 @@
 {
   "sdkVersion": 1,
   "key": "tap-race",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": { "nl": "Tikrace", "en": "Tap race" },
   "description": {
     "nl": "Tik zo snel je kan. Wie na 10 seconden de meeste tikken heeft, wint.",

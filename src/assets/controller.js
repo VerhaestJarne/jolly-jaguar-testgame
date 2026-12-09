@@ -133,6 +133,7 @@
   var serverTaps = 0 // wat het scherm telde
   var rank = null
   var tapTimes = [] // tijdstippen van de tikken (tempo en de grens van 30 per seconde)
+  var serverSamples = [] // { at, taps }: het aantal van het scherm, voor het tempo na herladen
   var soundOn = false
   var finalShown = false
   var tempoTimer = null
@@ -201,12 +202,19 @@
     chip.classList.toggle('is-ending', left <= 3)
   }
 
+  /** Tikken per seconde over de laatste 2 s: de eigen tikken, of (na herladen) wat het scherm telde */
   function tempo() {
     var now = Date.now()
     tapTimes = tapTimes.filter(function (at) {
       return now - at < TEMPO_WINDOW_MS
     })
-    return tapTimes.length / (TEMPO_WINDOW_MS / 1000)
+    serverSamples = serverSamples.filter(function (sample) {
+      return now - sample.at < TEMPO_WINDOW_MS
+    })
+    var fromServer = serverSamples.length
+      ? serverTaps - serverSamples[0].taps
+      : 0
+    return Math.max(tapTimes.length, fromServer) / (TEMPO_WINDOW_MS / 1000)
   }
 
   function renderStats() {
@@ -438,6 +446,7 @@
     if (mine) {
       serverTaps = mine[0]
       rank = mine[1]
+      if (data.phase === 'playing') serverSamples.push({ at: Date.now(), taps: serverTaps })
     }
 
     var previous = phase
