@@ -1,7 +1,7 @@
 # Tikrace (testgame)
 
-Een kleine voorbeeldgame voor het platform: tik zo snel je kan, wie na 10 seconden de meeste tikken
-heeft, wint. Ze gebruikt elk bericht van de game-SDK (versie 1) minstens één keer, en ze ziet eruit als
+Een kleine voorbeeldgame voor het platform: tik zo snel je kan, wie na de speeltijd (10, 20 of 30
+seconden) de meeste tikken heeft, wint. Ze gebruikt elk bericht van de game-SDK (versie 1) minstens één keer, en ze ziet eruit als
 een game van het platform: dezelfde lettertypes, kleuren, afronding en beweging als Reactiestrijd. Ze
 dient als voorbeeld voor wie zelf een game maakt.
 
@@ -16,18 +16,19 @@ dient als voorbeeld voor wie zelf een game maakt.
 | Bericht      | Waar                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | `ready`      | `screen.js` en `controller.js`, na het laden                                                      |
-| `init`       | het scherm krijgt de spelers, de taal, de klok en de kleuren; de gsm de speler, taal en kleuren   |
+| `init`       | het scherm krijgt de spelers, de taal, de klok en de kleuren; de gsm de speler, taal en kleuren; allebei `settings` en `practice` |
 | `input`      | elke tik van een gsm (`TAP`)                                                                      |
 | `clock`      | het scherm houdt de klok van de server bij                                                        |
 | `playerView` | alles wat de gsm toont, in één view voor iedereen (zie hieronder)                                 |
 | `ranking`    | de eindstand voor de host                                                                         |
-| `result`     | de uitslag, één keer op het einde                                                                 |
+| `result`     | de uitslag, één keer op het einde (niet in de oefenronde)                                         |
+| `practiceDone` | `screen.js`, op het einde van de oefenronde                                                     |
 | `vibrate`    | de gsm trilt bij elke tik, bij de start en op het einde (de winnaar anders)                       |
 | `end`        | de sessie stopt                                                                                   |
 
 ## Hoe het werkt
 
-- **Tv** (`screen.html`): 3-2-1 over het hele scherm, "Tik!", dan 10 seconden met een klok en een balk
+- **Tv** (`screen.html`): 3-2-1 over het hele scherm, "Tik!", dan de speeltijd met een klok en een balk
   die leegloopt (de laatste 3 s in het rood). Per speler een rij met een kleurbolletje, de naam, een balk
   (ten opzichte van de leider) en het getal. De rijen sorteren live en schuiven naar hun plaats; de
   leider krijgt de merkkleur. Op het einde "Gedaan!", dan een podium (2-1-3) en de rest, met confetti.
@@ -50,6 +51,19 @@ dient als voorbeeld voor wie zelf een game maakt.
   `#2447d8` en wit); `style.css` rekent er strong en tint uit met `color-mix()`, zoals `main.css`. Bij
   een lichte merkkleur wordt de tekst erop inkt en de merkkleur als tekst donkerder.
 - **Talen:** nl, en, fr en es. Een andere taal valt terug op nl.
+- **Instelling speeltijd** (#279): in `game.json` staat `settings` met één instelling, `duration`
+  (10, 20 of 30 s, standaard 10). De host kiest ze in de lobby; de game krijgt ze in `init`, op tv en
+  gsm: `settings: { duration: '20' }` (altijd tekst). Een andere waarde of geen `settings` = 10 s.
+- **Oefenronde** (#279): `"practice": true` in `game.json`. Het platform toont eerst de uitleg (de
+  beschrijving uit `game.json`), dan krijgt de game `init` met `practice: true`:
+
+  1. Tikrace speelt een oefenronde van 5 s, met een eigen 3-2-1 en "Oefenronde · telt niet".
+  2. Op het einde "Klaar met oefenen" en `JollyJaguar.practiceDone()`. Geen `ranking` of `result`.
+  3. Het platform telt af (3-2-1) en laadt `screen.html` opnieuw met `practice: false`: de echte game
+     begint dan meteen, zonder tweede 3-2-1. De gsm laadt ook opnieuw, zonder `practice`.
+
+  Zonder het veld `practice` in `init` (een platform zonder #279, of een schermduel) telt Tikrace zelf
+  af, zoals vroeger. Een platform zonder #279 laat `settings` en `practice` in `game.json` weg.
 - **Geluid:** op de tv een piep bij 3-2-1, de start, een tik-tak in de laatste 3 s en een fanfare. Op de
   gsm een zacht klikje per tik, met de luidsprekerknop (standaard uit). Gemaakt met Web Audio in
   `common.js`: geen geluidsbestanden, dus geen bron of licentie nodig. Lukt afspelen niet (een laptop
@@ -87,9 +101,11 @@ geen CDN). De lettertypes zijn de `.woff2` van `@fontsource-variable/bricolage-g
 
 De harness speelt het platform na: de tv en een gsm per speler in afgeschermde iframes
 (`sandbox="allow-scripts"`), met dezelfde CSP als het platform. De eerste gsm bedien je zelf, de andere
-tikken als bot. Kies het aantal spelers, de taal, de merkkleur en een vertraging; bovenaan staat hoeveel
-playerViews per seconde er gaan en hoe groot de grootste was. Ook via de URL, bv.
-`harness.html?players=8&locale=fr&brand=%23f4c542`.
+tikken als bot. Kies het aantal spelers, de taal, de merkkleur, de speeltijd, de oefenronde en een
+vertraging; bovenaan staat hoeveel playerViews per seconde er gaan en hoe groot de grootste was. Met de
+oefenronde doet de harness wat het platform doet: na `practiceDone` een 3-2-1 en dan tv en gsm's
+opnieuw laden. Een `ranking` of `result` tijdens de oefenronde staat als fout in het logboek. Ook via de
+URL, bv. `harness.html?players=8&locale=fr&brand=%23f4c542&duration=20&practice=0`.
 
 Daarna altijd ook op het platform: laad de zip op via `/admin` → Inzendingen, en test de gsm via het
 IP van je laptop (bv. `http://192.168.0.171:5173`), niet via `localhost`. Kijk in de console of er geen
@@ -97,7 +113,7 @@ CSP-fouten zijn.
 
 ## Een release maken
 
-1. Zet `version` in `game.json` (bv. `1.1.0`).
+1. Zet `version` in `game.json` (bv. `1.2.0`).
 2. Bouw de zip (in PowerShell, niet in Git Bash: daar is `tar` een andere versie):
 
    ```powershell
@@ -106,7 +122,7 @@ CSP-fouten zijn.
 
    Op macOS of Linux: `mkdir -p dist/assets && cp game.json dist && cp -r src/* dist && cp sdk/game-sdk.js dist/assets && (cd dist && zip -r ../game.zip game.json screen.html controller.html assets)`.
 
-3. Maak op GitHub een release met tag `v<version>` (bv. `v1.1.0`) en hang **`game.zip`** eraan.
+3. Maak op GitHub een release met tag `v<version>` (bv. `v1.2.0`) en hang **`game.zip`** eraan.
 
 ## Schermafbeeldingen
 

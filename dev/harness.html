@@ -45,6 +45,19 @@
         transform: scale(var(--tv));
         transform-origin: 0 0;
       }
+      .tv-inner {
+        position: relative;
+      }
+      /* De 3-2-1 van het platform na de oefenronde (GamePracticeStage) */
+      .platform-countdown {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #15171c;
+        color: #fff;
+        font: 800 260px/1 system-ui, sans-serif;
+      }
       .topbar {
         flex: none;
         height: 140px;
@@ -121,6 +134,10 @@
         </select>
       </label>
       <label>Merkkleur <input id="brand" type="color" value="#2447d8" /></label>
+      <label>Speeltijd
+        <select id="duration"><option>10</option><option>20</option><option>30</option></select> s
+      </label>
+      <label><input id="practice" type="checkbox" checked /> Oefenronde</label>
       <label><input id="bots" type="checkbox" checked /> Bots tikken</label>
       <label>Vertraging <input id="latency" type="number" min="0" value="80" /> ms</label>
       <label><input id="topbar" type="checkbox" checked /> Topbalk bij de uitslag</label>

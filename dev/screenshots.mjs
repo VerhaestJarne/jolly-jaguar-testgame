@@ -89,7 +89,7 @@ try {
       deviceScaleFactor: shot.name.startsWith('gsm') ? 2 : 1,
       mobile: false,
     })
-    await cdp.send('Page.navigate', { url: `${BASE}?${shot.query}&latency=40` })
+    await cdp.send('Page.navigate', { url: `${BASE}?${shot.query}&latency=40&practice=0` })
     await wait(shot.at)
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
     await writeFile(join(root, 'docs', `${shot.name}.png`), Buffer.from(data, 'base64'))

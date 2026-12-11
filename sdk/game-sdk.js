@@ -7,7 +7,7 @@
  *   JollyJaguar.on('init', data => { ... })    // een bericht van de app
  *   JollyJaguar.ready()                        // na het laden: de app stuurt dan init
  *
- * Scherm (screen.html):   playerView(data, uid?) · ranking(entries, detail) · result(results)
+ * Scherm (screen.html):   playerView(data, uid?) · ranking(entries, detail) · result(results) · practiceDone()
  * Gsm (controller.html):  input(type, value) · vibrate(pattern)
  *
  * Geen fetch, cookies of localStorage: de iframe en de CSP blokkeren ze.
@@ -78,6 +78,14 @@
     /** De uitslag, één keer op het einde: [{ playerUid, playerName, score, details? }]. */
     result: function (results) {
       send('result', { results: results })
+    },
+    /**
+     * De oefenronde is gedaan (enkel met "practice": true in game.json en init.practice === true).
+     * Het platform telt dan af (3-2-1) en start de echte game: screen.html laadt opnieuw, met
+     * init.practice === false. Een uitslag tijdens de oefenronde telt niet.
+     */
+    practiceDone: function () {
+      send('practiceDone')
     },
 
     // --- Gsm (controller.html) ---

@@ -1,7 +1,9 @@
 // Tikrace op de gsm: één groot TAP-vlak. Elke tik gaat als input naar het scherm (TAP) en geeft meteen
 // een reactie (indrukken, rimpel, +1, trillen), ook bij een traag netwerk: het eigen aantal telt hier op.
 // De gsm heeft geen klok: de fase, het aftellen, de tijd en de plaats komen uit de playerView van het
-// scherm: { phase, count?, left?, dur, of, s: { uid: [tikken, plaats] }, final? }.
+// scherm: { phase, count?, left?, dur, of, s: { uid: [tikken, plaats] }, final?, practice? }.
+// #279: in de oefenronde (init.practice === true) toont het platform "Oefenronde · telt niet" rond deze
+// pagina; op het einde komt er geen eindkaart, enkel "Klaar met oefenen". Daarna laadt de pagina opnieuw.
 ;(function () {
   'use strict'
   var sdk = window.JollyJaguar
@@ -37,6 +39,8 @@
       avgTempo: 'Gem. tempo',
       sound: 'Geluid',
       and: ' en ',
+      practiceDone: 'Klaar met oefenen',
+      practiceNext: 'Zo meteen de echte game',
     },
     en: {
       title: 'Tap race',
@@ -63,6 +67,8 @@
       avgTempo: 'Avg. tempo',
       sound: 'Sound',
       and: ' and ',
+      practiceDone: 'Practice done',
+      practiceNext: 'The real game starts soon',
     },
     fr: {
       title: 'Course au tap',
@@ -89,6 +95,8 @@
       avgTempo: 'Rythme moyen',
       sound: 'Son',
       and: ' et ',
+      practiceDone: 'Essai terminé',
+      practiceNext: 'Le vrai jeu commence bientôt',
     },
     es: {
       title: 'Carrera de toques',
@@ -115,6 +123,8 @@
       avgTempo: 'Ritmo medio',
       sound: 'Sonido',
       and: ' y ',
+      practiceDone: 'Práctica terminada',
+      practiceNext: 'Enseguida empieza el juego de verdad',
     },
   }
 
@@ -136,6 +146,7 @@
   var serverSamples = [] // { at, taps }: het aantal van het scherm, voor het tempo na herladen
   var soundOn = false
   var finalShown = false
+  var practice = false // #279: de oefenronde, die niet telt
   var tempoTimer = null
   var hintTimer = null
 
@@ -166,7 +177,13 @@
     if (playing) hideHint()
 
     $('phase').textContent =
-      phase === 'playing' ? text.go : phase === 'finished' ? text.done : text.ready
+      phase === 'playing'
+        ? text.go
+        : phase === 'finished'
+          ? practice
+            ? text.practiceDone
+            : text.done
+          : text.ready
 
     if (phase === 'countdown') {
       setBig(String(count), 'count', 'zoom')
@@ -181,9 +198,10 @@
       $('tap-hint').textContent = ''
       tap.setAttribute('aria-label', text.go)
     } else if (phase === 'finished') {
+      var after = practice ? text.practiceNext : text.results
       setBig('', 'count')
-      $('tap-hint').textContent = text.results
-      tap.setAttribute('aria-label', text.results)
+      $('tap-hint').textContent = after
+      tap.setAttribute('aria-label', after)
     } else {
       setBig('', 'count')
       $('tap-hint').textContent = text.waiting
@@ -425,6 +443,7 @@
 
   sdk.on('init', function (data) {
     me = data.uid
+    practice = data.practice === true
     locale = kit.pickLocale(data.locale)
     text = TEXT[locale]
     document.documentElement.lang = locale

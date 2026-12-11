@@ -5,12 +5,20 @@
 // Verloop: 3-2-1 over het hele scherm → "Tik!" → 10 s tikken (klok, balk, rijen die live sorteren)
 // → "Gedaan!" → podium en eindstand.
 // De gsm heeft geen klok: alles wat hij toont (aftellen, tijd, plaats) komt uit de playerView van hier.
+//
+// #279: de speeltijd is een instelling (init.settings.duration: "10", "20" of "30"). Met "practice": true
+// in game.json komt eerst een oefenronde (init.practice === true): 3-2-1, 5 s tikken, dan practiceDone().
+// Het platform telt daarna zelf af en laadt deze pagina opnieuw met init.practice === false: dan start de
+// game meteen, zonder tweede 3-2-1. Zonder het veld (een platform zonder #279) loopt alles zoals vroeger.
 ;(function () {
   'use strict'
   var sdk = window.JollyJaguar
   var kit = window.Tikrace
 
-  var GAME_MS = 10000 // speeltijd (later een instelling van de game, #279)
+  var DURATIONS = [10, 20, 30] // de keuzes van de instelling duration (game.json), in seconden
+  var DEFAULT_DURATION = 10
+  var PRACTICE_MS = 5000 // de oefenronde
+  var PRACTICE_DONE_MS = 1500 // zo lang "Klaar met oefenen" voor practiceDone
   var COUNTDOWN_S = 3
   var GO_MS = 800 // zo lang staat "Tik!" over het scherm
   var GRACE_MS = 400 // een tik binnen de tijd die nog onderweg is, telt nog mee
@@ -36,6 +44,9 @@
       players: ['{n} speler', '{n} spelers'],
       detail: '{name} wint met {n} tikken',
       detailTie: 'Gelijkspel met {n} tikken',
+      practice: 'Oefenronde · telt niet',
+      practiceDone: 'Klaar met oefenen',
+      practiceNext: 'Zo meteen de echte game',
     },
     en: {
       title: 'Tap race',
@@ -53,6 +64,9 @@
       players: ['{n} player', '{n} players'],
       detail: '{name} wins with {n} taps',
       detailTie: 'A tie with {n} taps',
+      practice: "Practice round · doesn't count",
+      practiceDone: 'Practice done',
+      practiceNext: 'The real game starts soon',
     },
     fr: {
       title: 'Course au tap',
@@ -70,6 +84,9 @@
       players: ['{n} joueur', '{n} joueurs'],
       detail: '{name} gagne avec {n} taps',
       detailTie: 'Égalité avec {n} taps',
+      practice: "Manche d'essai · ne compte pas",
+      practiceDone: 'Essai terminé',
+      practiceNext: 'Le vrai jeu commence bientôt',
     },
     es: {
       title: 'Carrera de toques',
@@ -87,6 +104,9 @@
       players: ['{n} jugador', '{n} jugadores'],
       detail: '{name} gana con {n} toques',
       detailTie: 'Empate con {n} toques',
+      practice: 'Ronda de práctica · no cuenta',
+      practiceDone: 'Práctica terminada',
+      practiceNext: 'Enseguida empieza el juego de verdad',
     },
   }
 
@@ -116,6 +136,15 @@
   function plural(forms, n, values) {
     return kit.plural(locale, forms, n, values)
   }
+  /** De regel boven de titel en onder het aftellen; in de oefenronde "Oefenronde · telt niet" */
+  function hintText() {
+    return state && state.practice ? text.practice : text.hint
+  }
+  /** init.settings.duration ("10", "20" of "30") in seconden; iets anders = de standaard */
+  function durationOf(settings) {
+    var seconds = Number(settings && settings.duration)
+    return DURATIONS.indexOf(seconds) >= 0 ? seconds : DEFAULT_DURATION
+  }
 
   // --- Stand ---
 
@@ -139,7 +168,8 @@
   // ook met 8 spelers, en krijgt een gsm die herlaadt meteen alles terug.
 
   function view() {
-    var data = { phase: state.phase, dur: GAME_MS / 1000, of: state.players.length, s: {} }
+    var data = { phase: state.phase, dur: state.gameMs / 1000, of: state.players.length, s: {} }
+    if (state.practice) data.practice = true
     if (state.phase === 'countdown') data.count = state.count
     if (state.phase === 'playing') data.left = state.left
     standings().forEach(function (entry) {
@@ -262,7 +292,7 @@
     var fill = $('clock-fill')
     fill.classList.remove('is-running')
     void fill.offsetWidth // de animatie opnieuw starten
-    fill.style.animationDuration = GAME_MS + 'ms'
+    fill.style.animationDuration = state.gameMs + 'ms'
     fill.style.animationDelay = -Math.max(0, elapsed) + 'ms'
     fill.classList.add('is-running')
   }
@@ -284,7 +314,7 @@
       if (state.phase !== 'countdown' || state.count !== count) {
         state.phase = 'countdown'
         state.count = count
-        showOverlay(text.ready, String(count), text.hint, 'zoom')
+        showOverlay(text.ready, String(count), hintText(), 'zoom')
         kit.sound.beep()
         publish(true)
       }
@@ -293,7 +323,7 @@
       if (state.phase !== 'playing') {
         state.phase = 'playing'
         state.left = left
-        showOverlay(text.ready, text.go, text.hint, 'slam')
+        showOverlay(text.ready, text.go, hintText(), 'slam')
         later(hideOverlay, GO_MS)
         startClock(t - state.startAt)
         setClock(left)
@@ -315,6 +345,15 @@
       state.phase = 'finished'
       setClock(0)
       renderBoard()
+      if (state.practice) {
+        // Oefenronde: geen eindstand, ranking of uitslag; het platform telt af naar de echte game
+        showOverlay(text.practice, text.practiceDone, text.practiceNext, 'slam')
+        publish(true)
+        clearInterval(loop)
+        loop = null
+        later(sdk.practiceDone, PRACTICE_DONE_MS)
+        return
+      }
       showOverlay(text.title, text.done, '', 'slam')
       publish(true)
       later(finish, GRACE_MS)
@@ -391,7 +430,7 @@
         el(
           'p',
           'final-sub',
-          plural(text.summary, winner.score, { s: GAME_MS / 1000 }) + ' · ' + plural(text.players, final.length),
+          plural(text.summary, winner.score, { s: state.gameMs / 1000 }) + ' · ' + plural(text.players, final.length),
         ),
       )
     }
@@ -472,12 +511,18 @@
     kit.applyBranding(data.branding)
     kit.sound.enable() // de Pi speelt zonder tik af (--autoplay-policy); elders blijft het stil
 
-    var start = data.serverNow + COUNTDOWN_S * 1000
+    // Oefenronde (practice: true): eigen 3-2-1. Na de oefenronde (practice: false) telde het platform al
+    // af: meteen tikken. Zonder het veld: eigen 3-2-1, zoals vroeger.
+    var practice = data.practice === true
+    var gameMs = practice ? PRACTICE_MS : durationOf(data.settings) * 1000
+    var start = data.serverNow + (data.practice === false ? 0 : COUNTDOWN_S * 1000)
     state = {
+      practice: practice,
+      gameMs: gameMs,
       players: data.players || [],
       taps: {},
       startAt: start,
-      endAt: start + GAME_MS,
+      endAt: start + gameMs,
       phase: null,
       count: null,
       left: null,
@@ -488,12 +533,12 @@
       rows: {},
     }
     $('title').textContent = text.title
-    $('hint').textContent = text.hint
+    $('hint').textContent = hintText()
     $('final').hidden = true
     $('stage').hidden = false
     $('stage').classList.remove('is-ending')
     $('clock-fill').classList.remove('is-running')
-    setClock(GAME_MS / 1000)
+    setClock(gameMs / 1000)
     buildBoard()
     step()
     loop = setInterval(step, LOOP_MS)

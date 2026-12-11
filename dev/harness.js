@@ -2,6 +2,9 @@
 // (sandbox allow-scripts) en de brug ertussen, zoals usePluginScreenBridge en usePluginControllerBridge:
 // init na ready, de klok elke seconde, input met serverTs, playerView naar de gsm's, ranking en result.
 // De eerste gsm bedien je zelf; de andere tikken als bot (als "Bots tikken" aan staat).
+// #279: init krijgt settings.duration (de speeltijd), en met "Oefenronde" eerst init met practice: true;
+// na practiceDone telt de harness af (3-2-1, zoals het platform) en laadt tv en gsm's opnieuw met
+// practice: false (tv) of zonder dat veld (gsm), zoals usePluginScreenBridge en PracticeRound.
 ;(function () {
   'use strict'
   var NAMES = ['Noor', 'Emma', 'Lars', 'Yusuf', 'Fien', 'Milan', 'Aïsha', 'Jules']
@@ -24,6 +27,8 @@
   var bots = []
   var viewTimes = []
   var maxBytes = 0
+  var stage = 'game' // practice · countdown · game
+  var countdownTimer = null
 
   function log(line) {
     var time = new Date().toISOString().slice(11, 23)
@@ -38,6 +43,12 @@
   function branding() {
     return { brand: $('brand').value, onBrand: '' }
   }
+  function settings() {
+    return { duration: $('duration').value }
+  }
+  function practiceOn() {
+    return $('practice').checked
+  }
   function frame(src, parent) {
     var node = document.createElement('iframe')
     node.setAttribute('sandbox', 'allow-scripts')
@@ -48,9 +59,9 @@
 
   function start() {
     clearInterval(clock)
+    clearInterval(countdownTimer)
     bots.forEach(clearTimeout)
     bots = []
-    lastBroadcast = null
     viewTimes = []
     maxBytes = 0
     $('log').textContent = ''
@@ -58,6 +69,14 @@
     players = NAMES.slice(0, count).map(function (name, i) {
       return { uid: 'uid-' + (i + 1) + '-' + Math.random().toString(36).slice(2, 10), name: name }
     })
+    stage = practiceOn() ? 'practice' : 'game'
+    load()
+  }
+
+  /** De tv en de gsm's (opnieuw) laden: bij de start en na de oefenronde */
+  function load() {
+    clearInterval(clock)
+    lastBroadcast = null
     var tv = $('tv')
     tv.textContent = ''
     screen = frame('../dist/screen.html', tv)
@@ -100,7 +119,7 @@
   function botTap(phone) {
     if (!$('bots').checked) return
     if (lastBroadcast && lastBroadcast.phase === 'playing') toScreen(phone.player.uid, { type: 'TAP', value: 1 })
-    var rate = 3 + (phones.indexOf(phone) % 5) * 1.3 // tikken per seconde, per bot anders
+    var rate = 3 + (players.indexOf(phone.player) % 5) * 1.3 // tikken per seconde, per bot anders
     bots.push(setTimeout(botTap, 1000 / rate + Math.random() * 60, phone))
   }
 
@@ -116,13 +135,21 @@
             locale: $('locale').value,
             serverNow: Date.now(),
             branding: branding(),
+            settings: settings(),
+            ...(practiceOn() && { practice: stage === 'practice' }),
           }),
         )
+        clearInterval(clock)
         clock = setInterval(function () {
           post(screen, message('clock', { serverNow: Date.now() }))
         }, 1000)
-        phones.slice(SELF_BOT ? 0 : 1).forEach(botTap)
-        log('scherm: ready → init (' + players.length + ' spelers)')
+        if (!bots.length) phones.slice(SELF_BOT ? 0 : 1).forEach(botTap)
+        log('scherm: ready → init (' + players.length + ' spelers, ' + settings().duration + ' s' + (practiceOn() ? ', practice: ' + (stage === 'practice') : '') + ')')
+        return
+      case 'practiceDone':
+        if (stage !== 'practice') return log('LET OP: practiceDone buiten de oefenronde')
+        log('scherm: practiceDone → 3-2-1 van het platform')
+        platformCountdown()
         return
       case 'playerView': {
         var bytes = JSON.stringify(data.data).length
@@ -143,9 +170,11 @@
         return
       }
       case 'ranking':
+        if (stage === 'practice') return log('FOUT: ranking tijdens de oefenronde')
         log('ranking: ' + JSON.stringify(data))
         return
       case 'result':
+        if (stage === 'practice') return log('FOUT: result tijdens de oefenronde (telt niet)')
         log('result: ' + JSON.stringify(data))
         clearInterval(clock)
         // Bij de uitslag staat de topbalk van het platform boven de iframe
@@ -159,6 +188,24 @@
     }
   }
 
+  /** Zoals GamePracticeStage: 3-2-1 over de tv, daarna de echte game op verse pagina's */
+  function platformCountdown() {
+    stage = 'countdown'
+    clearInterval(clock)
+    var layer = document.createElement('div')
+    layer.className = 'platform-countdown'
+    $('tv').appendChild(layer)
+    var count = 3
+    layer.textContent = count
+    countdownTimer = setInterval(function () {
+      count--
+      if (count > 0) return void (layer.textContent = count)
+      clearInterval(countdownTimer)
+      stage = 'game'
+      load()
+    }, 1000)
+  }
+
   function fromPhone(phone, msg) {
     var data = msg.data || {}
     switch (msg.type) {
@@ -170,6 +217,8 @@
             name: phone.player.name,
             locale: $('locale').value,
             branding: branding(),
+            settings: settings(),
+            ...(stage === 'practice' && { practice: true }),
           }),
         )
         if (lastBroadcast) forwardView(phone, lastBroadcast)
@@ -204,11 +253,12 @@
 
   // Instellingen uit de URL, bv. harness.html?players=8&locale=en&brand=%23f4c542
   var query = QUERY
-  ;['players', 'locale', 'brand', 'latency'].forEach(function (key) {
+  ;['players', 'locale', 'brand', 'latency', 'duration'].forEach(function (key) {
     if (query.has(key)) $(key).value = query.get(key)
   })
   if (query.get('bots') === '0') $('bots').checked = false
   if (query.get('topbar') === '0') $('topbar').checked = false
+  if (query.get('practice') === '0') $('practice').checked = false
   $('start').addEventListener('click', start)
   start()
 })()

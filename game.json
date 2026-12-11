@@ -1,19 +1,69 @@
 {
   "sdkVersion": 1,
   "key": "tap-race",
-  "version": "1.1.0",
-  "name": { "nl": "Tikrace", "en": "Tap race" },
+  "version": "1.2.0",
+  "name": {
+    "nl": "Tikrace",
+    "en": "Tap race"
+  },
   "description": {
-    "nl": "Tik zo snel je kan. Wie na 10 seconden de meeste tikken heeft, wint.",
-    "en": "Tap as fast as you can. Most taps after 10 seconds wins."
+    "nl": "Tik zo snel je kan. Wie na de speeltijd (10, 20 of 30 seconden) de meeste tikken heeft, wint.",
+    "en": "Tap as fast as you can. Most taps when the time (10, 20 or 30 seconds) runs out wins."
   },
   "minPlayers": 1,
   "maxPlayers": 8,
-  "modes": ["SOLO"],
+  "modes": [
+    "SOLO"
+  ],
   "teamRoles": [],
   "duel": false,
   "inputType": "TAP",
   "scoreOrder": "DESC",
+  "settings": [
+    {
+      "key": "duration",
+      "label": {
+        "nl": "Speeltijd",
+        "en": "Duration",
+        "fr": "Durée",
+        "es": "Duración"
+      },
+      "choices": [
+        {
+          "value": "10",
+          "label": {
+            "nl": "10 s",
+            "en": "10 s",
+            "fr": "10 s",
+            "es": "10 s"
+          }
+        },
+        {
+          "value": "20",
+          "label": {
+            "nl": "20 s",
+            "en": "20 s",
+            "fr": "20 s",
+            "es": "20 s"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "nl": "30 s",
+            "en": "30 s",
+            "fr": "30 s",
+            "es": "30 s"
+          }
+        }
+      ],
+      "defaultValue": "10"
+    }
+  ],
+  "practice": true,
   "thumbnail": "assets/thumbnail.png",
-  "entry": { "screen": "screen.html", "controller": "controller.html" }
+  "entry": {
+    "screen": "screen.html",
+    "controller": "controller.html"
+  }
 }
